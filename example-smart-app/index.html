@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Fireworks0816 SMART on FHIR App</title>
+    <title>ITCS404 SMART on FHIR Application</title>
     <link rel="stylesheet" href="./src/css/example-smart-app.css">
     <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.0/bundle/fhir-client.min.js"></script>
 </head>
@@ -25,8 +25,8 @@
         <tr><th>Height</th><td id="height"></td></tr>
         <tr><th>Systolic Blood Pressure</th><td id="systolicbp"></td></tr>
         <tr><th>Diastolic Blood Pressure</th><td id="diastolicbp"></td></tr>
-        <tr><th>LDL</th><td id="ldl"></td></tr>
-        <tr><th>HDL</th><td id="hdl"></td></tr>
+        <tr><th>LDL Cholesterol</th><td id="ldl"></td></tr>
+        <tr><th>HDL Cholesterol</th><td id="hdl"></td></tr>
     </table>
 
     <script>
@@ -36,6 +36,7 @@
         }
 
         FHIR.oauth2.ready().then(async client => {
+
             show("status", "SMART Authorization Successful");
 
             const patient = await client.patient.read();
@@ -54,7 +55,9 @@
 
             const query = new URLSearchParams({
                 patient: client.patient.id,
-                code: codes.map(c => "http://loinc.org|" + c).join(",")
+                code: codes.map(
+                    c => "http://loinc.org|" + c
+                ).join(",")
             });
 
             const observations = await client.request(
@@ -64,15 +67,18 @@
 
             function matches(item, code) {
                 return item.code?.coding?.some(
-                    c => c.system === "http://loinc.org" && c.code === code
+                    c => c.system === "http://loinc.org"
+                    && c.code === code
                 );
             }
 
             function value(code) {
                 for (const obs of observations) {
                     const items = [obs, ...(obs.component || [])];
+
                     for (const item of items) {
-                        if (matches(item, code) && item.valueQuantity?.value != null) {
+                        if (matches(item, code)
+                            && item.valueQuantity?.value != null) {
                             const q = item.valueQuantity;
                             return q.value + " " + (q.unit || "");
                         }
@@ -89,6 +95,7 @@
 
             show("status",
                 "SMART Authorization Successful | FHIR Data Retrieved");
+
         }).catch(error => {
             show("status", "Error: " + error.message);
         });
